@@ -29,7 +29,7 @@ language) gets the same rules. [How it fits together](docs/explanation/architect
 - **Roles** (`user`, `admin`) stored in the database. Users can't change their own role.
 - **Admins done properly**: created with `npm run admin:add -- you@example.com`, and admin
   powers require two-factor authentication, enforced by the database.
-- **Example feature**: notes that are private by default and can be published.
+- **Docs in the app**: a **Docs** page renders everything in `docs/`, even with no backend.
 - **Profile**: display name and avatar upload to private storage.
 - **Security from the start**: Row Level Security on every table, tests that prove it, strict
   Content Security Policy on web and desktop, XSS-safe link helpers, lint rules that block

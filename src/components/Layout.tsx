@@ -1,21 +1,8 @@
 import { Button, Link, Separator, Spinner } from '@heroui/react'
 import { Suspense } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/auth-context'
-
-function NavItem({ href, children }: { href: string; children: string }) {
-  const { pathname } = useLocation()
-  const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
-  return (
-    <Link
-      href={href}
-      aria-current={active ? 'page' : undefined}
-      className={active ? 'font-semibold underline underline-offset-4' : 'no-underline'}
-    >
-      {children}
-    </Link>
-  )
-}
+import { NavItem } from './NavItem'
 
 export function Layout() {
   const { user, profile, signOut } = useAuth()
@@ -34,10 +21,9 @@ export function Layout() {
             App
           </Link>
           <NavItem href="/">Home</NavItem>
-          <NavItem href="/explore">Explore</NavItem>
+          <NavItem href="/docs">Docs</NavItem>
           {user ? (
             <>
-              <NavItem href="/notes">My notes</NavItem>
               <NavItem href="/profile">Profile</NavItem>
               {profile?.role === 'admin' && <NavItem href="/admin/users">Users</NavItem>}
               <Button size="sm" variant="secondary" onPress={handleSignOut}>

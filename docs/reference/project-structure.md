@@ -7,9 +7,10 @@
 │   ├── _headers                Security headers for the web host (CSP, HSTS, …)
 │   └── favicon.png
 ├── src/
-│   ├── main.tsx                Entry: checks configuration, then loads Root or the setup screen
+│   ├── main.tsx                Entry: checks configuration, then loads Root or SetupApp
 │   ├── Root.tsx                Providers: TanStack Query → Auth → Router → HeroUI router
 │   ├── App.tsx                 Routes (each page is lazy-loaded)
+│   ├── router.tsx              Connects HeroUI links to React Router
 │   ├── index.css               Tailwind + HeroUI styles
 │   ├── auth/
 │   │   ├── AuthProvider.tsx    Session, profile, two-factor level; clears cache on sign-in/out
@@ -18,12 +19,13 @@
 │   ├── components/
 │   │   ├── Layout.tsx          Header and navigation
 │   │   ├── ErrorAlert.tsx      Shows errors without leaking database details
-│   │   └── SafeLink.tsx        Link that refuses javascript:/data: URLs
+│   │   ├── SafeLink.tsx        Link that refuses javascript:/data: URLs
+│   │   └── NavItem.tsx         Header link that marks the current page
 │   ├── features/               One folder per feature
-│   │   ├── welcome/            Home page, setup screen, connection status
+│   │   ├── welcome/            Home page, setup screen (+ its router), connection status
 │   │   ├── auth/               Sign in / sign up
 │   │   ├── mfa/                Two-factor setup and verification
-│   │   ├── notes/              Example feature: api.ts (data hooks) + pages
+│   │   ├── docs/               In-app viewer for the Markdown files in docs/
 │   │   ├── profile/            Display name, avatar upload, two-factor status
 │   │   └── admin/              User list and role changes
 │   ├── lib/
@@ -44,7 +46,7 @@
 ├── supabase/
 │   ├── config.jsonc            Local stack settings: auth rules, two-factor, storage limits
 │   ├── migrations/             Schema + security policies (source of truth)
-│   ├── seed.sql                Local-only demo users and notes
+│   ├── seed.sql                Local-only demo users
 │   └── tests/database/         pgTAP tests for the security rules
 ├── scripts/
 │   ├── env-local.mjs           Writes .env.local from the running local stack

@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(23);
+select plan(19);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (created as the superuser, before switching roles)
@@ -16,10 +16,6 @@ insert into auth.users (id, email) values
 delete from public.admin_allowlist;
 insert into public.admin_allowlist (email) values ('root@test.local');
 insert into auth.users (id, email) values ('33333333-3333-4333-8333-333333333333', 'Root@Test.local');
-
-insert into public.notes (id, owner_id, title, is_public) values
-  ('aaaaaaaa-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'alice public', true),
-  ('aaaaaaaa-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'alice private', false);
 
 -- ---------------------------------------------------------------------------
 -- 1. Every table in `public` has RLS enabled (guards against forgetting it).
@@ -52,18 +48,13 @@ select ok((select count(*) from public.profiles where id in (
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 
-select results_eq(
-  $$ select title from public.notes where owner_id = '11111111-1111-4111-8111-111111111111' $$,
-  $$ values ('alice public') $$,
-  'anon sees only public notes');
-
 select throws_ok(
   $$ select * from public.profiles $$, '42501', null,
   'anon cannot read profiles');
 
 select throws_ok(
-  $$ insert into public.notes (owner_id, title) values ('11111111-1111-4111-8111-111111111111', 'x') $$,
-  '42501', null, 'anon cannot create notes');
+  $$ update public.profiles set display_name = 'x' $$,
+  '42501', null, 'anon cannot change profiles');
 
 select throws_ok($$ select * from public.admin_allowlist $$, '42501', null,
   'anon cannot read the admin allowlist');
@@ -76,24 +67,13 @@ set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated"}', true);
 
-select is_empty(
-  $$ select 1 from public.notes where id = 'aaaaaaaa-0000-4000-8000-000000000002' $$,
-  'bob cannot read alice''s private note');
+select throws_ok(
+  $$ insert into public.profiles (id) values ('55555555-5555-4555-8555-555555555555') $$,
+  '42501', null, 'bob cannot create profiles directly');
 
 select throws_ok(
-  $$ insert into public.notes (owner_id, title) values ('11111111-1111-4111-8111-111111111111', 'spoof') $$,
-  '42501', null, 'bob cannot create a note owned by alice');
-
-select lives_ok(
-  $$ insert into public.notes (title) values ('bob note') $$,
-  'bob can create his own note (owner defaults to him)');
-
-update public.notes set title = 'hacked' where id = 'aaaaaaaa-0000-4000-8000-000000000001';
-delete from public.notes where id = 'aaaaaaaa-0000-4000-8000-000000000001';
-select results_eq(
-  $$ select title from public.notes where id = 'aaaaaaaa-0000-4000-8000-000000000001' $$,
-  $$ values ('alice public') $$,
-  'bob cannot edit or delete alice''s public note');
+  $$ delete from public.profiles where id = '11111111-1111-4111-8111-111111111111' $$,
+  '42501', null, 'bob cannot delete profiles');
 
 select throws_ok(
   $$ update public.profiles set role = 'admin' where id = '22222222-2222-4222-8222-222222222222' $$,
@@ -126,11 +106,6 @@ select set_config('request.jwt.claims',
 select throws_ok(
   $$ select public.set_user_role('22222222-2222-4222-8222-222222222222', 'admin') $$,
   '42501', null, 'admin without 2FA cannot change roles');
-
-delete from public.notes where id = 'aaaaaaaa-0000-4000-8000-000000000001';
-select isnt_empty(
-  $$ select 1 from public.notes where id = 'aaaaaaaa-0000-4000-8000-000000000001' $$,
-  'admin without 2FA cannot moderate (delete) notes');
 
 -- ---------------------------------------------------------------------------
 -- 5. Admin WITH two-factor (aal2)
