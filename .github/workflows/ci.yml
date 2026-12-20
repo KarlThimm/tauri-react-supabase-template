@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web (lint, types, tests, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm test
+      - name: Build (placeholder public values; no real project is contacted)
+        run: npx vite build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_placeholder
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  database:
+    name: Database (migrations, RLS tests, types up to date)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Start Postgres and apply migrations + seed
+        run: supabase db start
+      - name: Run RLS tests (pgTAP)
+        run: supabase test db
+      - name: Check generated types match the schema
+        run: |
+          supabase gen types typescript --local > /tmp/types.ts
+          npx --yes prettier@3 --write /tmp/types.ts --config .prettierrc.json >/dev/null
+          diff -u src/lib/database.types.ts /tmp/types.ts || (echo "::error::Run npm run db:types and commit the result" && exit 1)
+
+  desktop:
+    name: Desktop (Rust check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Create empty frontend dist for the Tauri build script
+        run: mkdir -p dist
+      - run: cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Scan full git history for committed secrets
+        run: docker run --rm -v "$PWD":/repo ghcr.io/gitleaks/gitleaks:latest git --redact -v /repo
