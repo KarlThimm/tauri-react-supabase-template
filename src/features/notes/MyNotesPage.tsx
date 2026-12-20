@@ -1,4 +1,15 @@
-import { Button, Card, Input, Label, Spinner, TextArea, TextField } from '@heroui/react'
+import {
+  Button,
+  Card,
+  Form,
+  Input,
+  Label,
+  Spinner,
+  TextArea,
+  TextField,
+  FieldError,
+  Typography,
+} from '@heroui/react'
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '@/auth/auth-context'
 import { ErrorAlert } from '@/components/ErrorAlert'
@@ -31,14 +42,15 @@ export function MyNotesPage() {
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold">My notes</h1>
+      <Typography.Heading level={1}>My notes</Typography.Heading>
 
       <Card>
         <Card.Content>
-          <form className="flex flex-col gap-3" onSubmit={submit}>
+          <Form className="flex flex-col gap-3" onSubmit={submit}>
             <TextField isRequired value={title} onChange={setTitle} maxLength={200}>
               <Label>Title</Label>
               <Input />
+              <FieldError />
             </TextField>
             <TextField value={body} onChange={setBody} maxLength={20000}>
               <Label>Body</Label>
@@ -47,7 +59,7 @@ export function MyNotesPage() {
             <Button type="submit" isDisabled={!title.trim() || createNote.isPending}>
               Add note
             </Button>
-          </form>
+          </Form>
         </Card.Content>
       </Card>
 

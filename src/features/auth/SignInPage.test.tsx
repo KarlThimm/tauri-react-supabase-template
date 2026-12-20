@@ -9,6 +9,7 @@ const signedOut: AuthState = {
   session: null,
   user: null,
   profile: null,
+  aal: null,
   loading: false,
   signOut: async () => {},
 }

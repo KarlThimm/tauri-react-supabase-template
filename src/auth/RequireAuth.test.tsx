@@ -10,6 +10,7 @@ function renderWith(state: Partial<AuthState>, role?: 'admin') {
     session: null,
     user: null,
     profile: null,
+    aal: null,
     loading: false,
     signOut: async () => {},
     ...state,
@@ -20,6 +21,7 @@ function renderWith(state: Partial<AuthState>, role?: 'admin') {
         <Routes>
           <Route path="/" element={<p>home</p>} />
           <Route path="/sign-in" element={<p>sign in page</p>} />
+          <Route path="/mfa" element={<p>mfa page</p>} />
           <Route
             path="/secret"
             element={
@@ -55,9 +57,25 @@ describe('RequireAuth', () => {
     expect(screen.getByText('home')).toBeInTheDocument()
   })
 
-  it('lets admins into admin routes', () => {
+  it('sends admins without two-factor to /mfa', () => {
     renderWith(
-      { user, profile: { id: 'u1', role: 'admin', display_name: null, avatar_path: null } },
+      {
+        user,
+        aal: 'aal1',
+        profile: { id: 'u1', role: 'admin', display_name: null, avatar_path: null },
+      },
+      'admin',
+    )
+    expect(screen.getByText('mfa page')).toBeInTheDocument()
+  })
+
+  it('lets two-factor-verified admins into admin routes', () => {
+    renderWith(
+      {
+        user,
+        aal: 'aal2',
+        profile: { id: 'u1', role: 'admin', display_name: null, avatar_path: null },
+      },
       'admin',
     )
     expect(screen.getByText('secret content')).toBeInTheDocument()

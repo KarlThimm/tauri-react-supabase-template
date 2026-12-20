@@ -1,50 +1,65 @@
-import { Button } from '@heroui/react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Button, Link, Separator, Spinner } from '@heroui/react'
+import { Suspense } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/auth-context'
 
-const linkClass = ({ isActive }: { isActive: boolean }) =>
-  isActive ? 'font-semibold underline underline-offset-4' : 'hover:underline underline-offset-4'
+function NavItem({ href, children }: { href: string; children: string }) {
+  const { pathname } = useLocation()
+  const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
+  return (
+    <Link
+      href={href}
+      aria-current={active ? 'page' : undefined}
+      className={active ? 'font-semibold underline underline-offset-4' : 'no-underline'}
+    >
+      {children}
+    </Link>
+  )
+}
 
 export function Layout() {
   const { user, profile, signOut } = useAuth()
+  const navigate = useNavigate()
+
+  async function handleSignOut() {
+    await signOut()
+    navigate('/', { replace: true })
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-separator">
-        <nav className="mx-auto flex max-w-3xl items-center gap-4 p-4">
-          <NavLink to="/" className="mr-auto text-lg font-bold">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header>
+        <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 p-4" aria-label="Main">
+          <Link href="/" className="mr-auto text-lg font-bold no-underline">
             App
-          </NavLink>
-          <NavLink to="/" end className={linkClass}>
-            Home
-          </NavLink>
-          {user && (
+          </Link>
+          <NavItem href="/">Home</NavItem>
+          <NavItem href="/explore">Explore</NavItem>
+          {user ? (
             <>
-              <NavLink to="/notes" className={linkClass}>
-                My notes
-              </NavLink>
-              <NavLink to="/profile" className={linkClass}>
-                Profile
-              </NavLink>
-              {profile?.role === 'admin' && (
-                <NavLink to="/admin/users" className={linkClass}>
-                  Users
-                </NavLink>
-              )}
-              <Button size="sm" variant="secondary" onPress={signOut}>
+              <NavItem href="/notes">My notes</NavItem>
+              <NavItem href="/profile">Profile</NavItem>
+              {profile?.role === 'admin' && <NavItem href="/admin/users">Users</NavItem>}
+              <Button size="sm" variant="secondary" onPress={handleSignOut}>
                 Sign out
               </Button>
             </>
-          )}
-          {!user && (
-            <NavLink to="/sign-in" className={linkClass}>
-              Sign in
-            </NavLink>
+          ) : (
+            <NavItem href="/sign-in">Sign in</NavItem>
           )}
         </nav>
+        <Separator />
       </header>
-      <main className="mx-auto max-w-3xl p-4">
-        <Outlet />
+      <main className="mx-auto w-full max-w-5xl flex-1 p-4">
+        <Suspense
+          fallback={
+            <div className="flex justify-center p-10">
+              <Spinner aria-label="Loading page" />
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   )

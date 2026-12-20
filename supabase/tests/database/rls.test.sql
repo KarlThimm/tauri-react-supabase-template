@@ -3,17 +3,19 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(23);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (created as the superuser, before switching roles)
 -- ---------------------------------------------------------------------------
 insert into auth.users (id, email) values
   ('11111111-1111-4111-8111-111111111111', 'alice@test.local'),
-  ('22222222-2222-4222-8222-222222222222', 'bob@test.local'),
-  ('33333333-3333-4333-8333-333333333333', 'root@test.local');
+  ('22222222-2222-4222-8222-222222222222', 'bob@test.local');
 
-update public.profiles set role = 'admin' where id = '33333333-3333-4333-8333-333333333333';
+-- root@ becomes admin through the allowlist (the supported way), before signing up.
+delete from public.admin_allowlist;
+insert into public.admin_allowlist (email) values ('root@test.local');
+insert into auth.users (id, email) values ('33333333-3333-4333-8333-333333333333', 'Root@Test.local');
 
 insert into public.notes (id, owner_id, title, is_public) values
   ('aaaaaaaa-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'alice public', true),
@@ -28,6 +30,17 @@ select is(
   0,
   'every public table has RLS enabled'
 );
+
+select is((select role::text from public.profiles where id = '33333333-3333-4333-8333-333333333333'),
+  'admin', 'allow-listed email becomes admin at sign-up (case-insensitive)');
+
+insert into auth.users (id, email) values ('44444444-4444-4444-8444-444444444444', 'later@test.local');
+insert into public.admin_allowlist (email) values ('later@test.local');
+select is((select role::text from public.profiles where id = '44444444-4444-4444-8444-444444444444'),
+  'admin', 'allow-listing an existing user promotes them immediately');
+delete from public.admin_allowlist where email = 'later@test.local';
+select is((select role::text from public.profiles where id = '44444444-4444-4444-8444-444444444444'),
+  'user', 'removing them from the allowlist demotes them');
 
 select ok((select count(*) from public.profiles where id in (
   '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222')) = 2,
@@ -51,6 +64,9 @@ select throws_ok(
 select throws_ok(
   $$ insert into public.notes (owner_id, title) values ('11111111-1111-4111-8111-111111111111', 'x') $$,
   '42501', null, 'anon cannot create notes');
+
+select throws_ok($$ select * from public.admin_allowlist $$, '42501', null,
+  'anon cannot read the admin allowlist');
 
 -- ---------------------------------------------------------------------------
 -- 3. Bob (regular user)
@@ -87,6 +103,10 @@ select throws_ok(
   $$ select public.set_user_role('22222222-2222-4222-8222-222222222222', 'admin') $$,
   '42501', null, 'bob cannot call set_user_role');
 
+select throws_ok(
+  $$ insert into public.admin_allowlist (email) values ('bob@test.local') $$,
+  '42501', null, 'bob cannot add himself to the admin allowlist');
+
 update public.profiles set display_name = 'not alice' where id = '11111111-1111-4111-8111-111111111111';
 select lives_ok(
   $$ update public.profiles set display_name = 'Bobby' where id = '22222222-2222-4222-8222-222222222222' $$,
@@ -98,10 +118,25 @@ select throws_ok(
   '42501', null, 'bob cannot upload into alice''s storage folder');
 
 -- ---------------------------------------------------------------------------
--- 4. Admin
+-- 4. Admin WITHOUT two-factor (password only, aal1): no admin powers
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims',
-  '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated"}', true);
+  '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated","aal":"aal1"}', true);
+
+select throws_ok(
+  $$ select public.set_user_role('22222222-2222-4222-8222-222222222222', 'creator') $$,
+  '42501', null, 'admin without 2FA cannot change roles');
+
+delete from public.notes where id = 'aaaaaaaa-0000-4000-8000-000000000001';
+select isnt_empty(
+  $$ select 1 from public.notes where id = 'aaaaaaaa-0000-4000-8000-000000000001' $$,
+  'admin without 2FA cannot moderate (delete) notes');
+
+-- ---------------------------------------------------------------------------
+-- 5. Admin WITH two-factor (aal2)
+-- ---------------------------------------------------------------------------
+select set_config('request.jwt.claims',
+  '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated","aal":"aal2"}', true);
 
 select lives_ok(
   $$ select public.set_user_role('22222222-2222-4222-8222-222222222222', 'creator') $$,
@@ -112,7 +147,7 @@ select throws_ok(
   '42501', null, 'admin cannot demote themselves');
 
 -- ---------------------------------------------------------------------------
--- 5. Verify final state as superuser
+-- 6. Verify final state as superuser
 -- ---------------------------------------------------------------------------
 reset role;
 select results_eq(

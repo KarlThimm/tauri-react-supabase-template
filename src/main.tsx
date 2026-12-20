@@ -1,23 +1,26 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import { App } from './App'
-import { AuthProvider } from './auth/AuthProvider'
+import { SetupScreen } from './features/welcome/SetupScreen'
+import { checkEnv } from './lib/env-check'
 import './index.css'
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
-})
+const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
+const config = checkEnv(import.meta.env)
 
-ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </AuthProvider>
-    </QueryClientProvider>
-  </React.StrictMode>,
-)
+if (!config.ok) {
+  // No (or unsafe) backend settings: show the welcome/setup screen. The Supabase client is
+  // never loaded in this mode, so nothing tries to connect anywhere.
+  root.render(
+    <React.StrictMode>
+      <SetupScreen problem={config} />
+    </React.StrictMode>,
+  )
+} else {
+  import('./Root').then(({ Root }) => {
+    root.render(
+      <React.StrictMode>
+        <Root />
+      </React.StrictMode>,
+    )
+  })
+}

@@ -7,6 +7,9 @@
 --   user@example.com  / password123   (role: user)
 -- =============================================================================
 
+-- Local admin comes from the allowlist, exactly like a real deployment.
+insert into public.admin_allowlist (email) values ('admin@example.com');
+
 do $$
 declare
   admin_id uuid := '00000000-0000-4000-8000-000000000001';
@@ -39,8 +42,6 @@ begin
       'email', now(), now(), now()
     );
   end loop;
-
-  update public.profiles set role = 'admin' where id = admin_id;
 
   insert into public.notes (owner_id, title, body, is_public) values
     (admin_id, 'Welcome', 'This note is public: anyone can read it, even signed out.', true),

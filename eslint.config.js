@@ -21,6 +21,20 @@ export default tseslint.config(
           selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
           message: 'Do not use dangerouslySetInnerHTML; it opens the app to XSS.',
         },
+        {
+          selector: 'JSXAttribute > Literal[value=/^\\s*(javascript|data|vbscript):/i]',
+          message:
+            'Script/data URLs in JSX attributes are an XSS risk. Use safeUrl() / <SafeLink>.',
+        },
+        {
+          selector:
+            "MemberExpression[property.name='innerHTML'], MemberExpression[property.name='outerHTML']",
+          message: 'Do not write HTML strings into the DOM; render React elements instead.',
+        },
+        {
+          selector: "CallExpression[callee.property.name='insertAdjacentHTML']",
+          message: 'Do not write HTML strings into the DOM; render React elements instead.',
+        },
       ],
       'no-eval': 'error',
       'no-implied-eval': 'error',
