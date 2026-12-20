@@ -18,7 +18,7 @@
 -- -----------------------------------------------------------------------------
 -- Roles
 -- -----------------------------------------------------------------------------
-create type public.app_role as enum ('user', 'creator', 'admin');
+create type public.app_role as enum ('user', 'admin');
 
 -- -----------------------------------------------------------------------------
 -- Profiles: one row per auth user, created automatically on sign-up.

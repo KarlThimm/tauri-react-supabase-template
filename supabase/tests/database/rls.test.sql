@@ -124,7 +124,7 @@ select set_config('request.jwt.claims',
   '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated","aal":"aal1"}', true);
 
 select throws_ok(
-  $$ select public.set_user_role('22222222-2222-4222-8222-222222222222', 'creator') $$,
+  $$ select public.set_user_role('22222222-2222-4222-8222-222222222222', 'admin') $$,
   '42501', null, 'admin without 2FA cannot change roles');
 
 delete from public.notes where id = 'aaaaaaaa-0000-4000-8000-000000000001';
@@ -139,7 +139,7 @@ select set_config('request.jwt.claims',
   '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated","aal":"aal2"}', true);
 
 select lives_ok(
-  $$ select public.set_user_role('22222222-2222-4222-8222-222222222222', 'creator') $$,
+  $$ select public.set_user_role('22222222-2222-4222-8222-222222222222', 'admin') $$,
   'admin can change roles');
 
 select throws_ok(
@@ -154,7 +154,7 @@ select results_eq(
   $$ select display_name, role::text from public.profiles
      where id in ('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222')
      order by id $$,
-  $$ values ('alice', 'user'), ('Bobby', 'creator') $$,
+  $$ values ('alice', 'user'), ('Bobby', 'admin') $$,
   'alice''s profile untouched by bob; bob renamed and promoted by admin');
 
 select * from finish();
