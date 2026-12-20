@@ -1,5 +1,8 @@
 # Documentation
 
+You can read these docs on GitHub, in your editor, or inside the app (the **Docs** link in the
+header, which works even with no backend).
+
 These docs follow the [Diátaxis](https://diataxis.fr) framework. Each kind of document answers
 a different need, so look in the folder that matches what you are trying to do:
 

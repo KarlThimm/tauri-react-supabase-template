@@ -39,45 +39,6 @@ export type Database = {
         }
         Relationships: []
       }
-      notes: {
-        Row: {
-          body: string
-          created_at: string
-          id: string
-          is_public: boolean
-          owner_id: string
-          title: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          body?: string
-          created_at?: string
-          id?: string
-          is_public?: boolean
-          owner_id?: string
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          body?: string
-          created_at?: string
-          id?: string
-          is_public?: boolean
-          owner_id?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: 'notes_owner_id_fkey'
-            columns: ['owner_id']
-            isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
-          },
-        ]
-      }
       profiles: {
         Row: {
           avatar_path: string | null

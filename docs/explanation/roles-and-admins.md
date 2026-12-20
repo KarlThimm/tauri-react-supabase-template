@@ -48,7 +48,7 @@ or reused password isn't enough.
 
 It's enforced in the database: `is_admin()` returns true only when the user's role is `admin`
 **and** their current token has `aal = 'aal2'`, which Supabase Auth only issues after a
-successful code. Every admin check (changing roles, deleting others' notes) goes through
+successful code. Every admin check (such as changing roles) goes through
 `is_admin()`. The `/mfa` page and the redirect in `RequireAuth` exist to guide the person, not to
 protect anything.
 

@@ -6,24 +6,19 @@ There is **no backend server of our own**. The app (in a browser or a desktop wi
 straight to Supabase, and **Postgres decides what each request may do** through Row Level
 Security policies written in SQL.
 
-```mermaid
-flowchart LR
-  subgraph Clients
-    W[Web app<br/>browser]
-    D[Desktop app<br/>Tauri window]
-    M[Future mobile app<br/>any language]
-  end
-  subgraph Supabase
-    A[Auth<br/>sign-in, 2FA, JWTs]
-    R[REST API<br/>generated from tables]
-    S[Storage<br/>files]
-    F[Edge Functions<br/>optional]
-    P[(Postgres<br/>tables + RLS policies)]
-  end
-  W & D & M -->|supabase-js / HTTPS| A
-  W & D & M -->|JWT| R --> P
-  W & D & M -->|JWT| S --> P
-  W & D & M -.->|JWT| F --> P
+```
+ Web app (browser)    Desktop app (Tauri)    Mobile app (later)
+        └──────────────────────┼──────────────────────┘
+                   HTTPS + login token (JWT)
+                               ▼
+ Supabase (local in Docker, or hosted)
+   Auth ............. sign-in, two-factor, tokens
+   REST API ......... generated from your tables
+   Storage .......... files
+   Edge Functions ... optional server code
+                               ▼
+   Postgres ......... tables + Row Level Security policies
+                      (decides what each request may do)
 ```
 
 The web app and the desktop app are **the same build**. Tauri wraps it in a native window using
@@ -31,16 +26,16 @@ the operating system's WebView, so there is one codebase, one set of tests and o
 
 ## What happens on a request
 
-Take "show my notes":
+Take "show my tasks" from the [first-feature tutorial](../tutorials/your-first-feature.md):
 
-1. The component calls `useMyNotes()` (a TanStack Query hook in `features/notes/api.ts`).
-2. The hook calls `supabase.from('notes').select('*')`. supabase-js turns that into
-   `GET /rest/v1/notes?select=*` and attaches the user's JWT (from sign-in).
+1. The page calls `useTasks()`, a TanStack Query hook in `features/tasks/api.ts`.
+2. The hook calls `supabase.from('tasks').select('*')`. supabase-js turns that into
+   `GET /rest/v1/tasks?select=*` and attaches the user's JWT (from sign-in).
 3. Supabase's API layer (PostgREST) checks the JWT signature, then runs the query in Postgres
    **as the `authenticated` role, with the user's id available as `auth.uid()`**.
-4. Postgres applies the `notes` policies: only rows where `is_public` or
-   `owner_id = auth.uid()` come back. Rows the user can't see simply don't exist for them.
-5. TanStack Query caches the result. Adding a note calls a mutation that invalidates the cache,
+4. Postgres applies the `tasks` policies: only rows where `owner_id = auth.uid()` come back.
+   Rows the user can't see simply don't exist for them.
+5. TanStack Query caches the result. Adding a task calls a mutation that invalidates the cache,
    so the list refetches.
 
 Nothing in the React code decides who sees what. If someone skips the app and calls the API
@@ -54,7 +49,7 @@ permission?", differently:
 |                     | This template (Supabase)         | GraphQL (e.g. Hasura + Apollo)         | Custom server (REST / gRPC) |
 | ------------------- | -------------------------------- | -------------------------------------- | --------------------------- |
 | API                 | Generated from tables            | Generated from tables                  | Hand-written endpoints      |
-| Client calls        | `from('notes').select()` (typed) | GraphQL query strings + codegen        | HTTP / generated stubs      |
+| Client calls        | `from('tasks').select()` (typed) | GraphQL query strings + codegen        | HTTP / generated stubs      |
 | Permissions live in | Postgres (RLS), with the data    | Hasura metadata (YAML/console)         | Server code                 |
 | Servers to run      | None (hosted)                    | Hasura + often an auth/webhook service | Your server(s)              |
 | Other clients       | Same rules apply automatically   | Same rules via Hasura                  | Must call the same server   |

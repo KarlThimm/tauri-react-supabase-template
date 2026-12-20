@@ -1,14 +1,14 @@
 # Show user-supplied links and HTML safely
 
 Anything a user types can be shown to other users, so treat it as hostile. React already escapes
-text, so `{note.body}` can't inject HTML. The risks come from **links**, **HTML** and **redirects**.
+text, so `{comment.body}` can't inject HTML. The risks come from **links**, **HTML** and **redirects**.
 
 ## Text
 
 Render it as text. That's it.
 
 ```tsx
-<Typography.Paragraph className="whitespace-pre-wrap">{note.body}</Typography.Paragraph>
+<Typography.Paragraph className="whitespace-pre-wrap">{comment.body}</Typography.Paragraph>
 ```
 
 ## Links
@@ -36,7 +36,7 @@ const src = safeUrl(post.coverImage, { allowRelative: false })
 ## Redirects after sign-in
 
 `?from=` style parameters can send people to a phishing site after they sign in. Use
-`safeRedirectPath()`, which only allows paths inside the app (`/notes`), never `//evil.com` or
+`safeRedirectPath()`, which only allows paths inside the app (`/profile`), never `//evil.com` or
 `https://evil.com`:
 
 ```ts

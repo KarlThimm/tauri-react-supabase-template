@@ -30,10 +30,17 @@ npx tauri icon path/to/icon.png
 
 This writes every size to `src-tauri/icons/`. Replace `public/favicon.png` for the web.
 
-## Remove the example feature
+## Replace the welcome and docs pages
 
-The `notes` table and screens are an example. When you're ready, delete
-`src/features/notes/`, its routes in `src/App.tsx` and links in `src/components/Layout.tsx`, and
-drop the table in a **new** migration (`npm run db:new-migration drop_notes`). Also remove the
-notes tests from `supabase/tests/database/rls.test.sql` and the sample notes in
-`supabase/seed.sql`.
+The welcome page and the in-app **Docs** page are for people exploring the template. When you
+build your app:
+
+- Replace `src/features/welcome/WelcomeContent.tsx` with your own home page. Keep
+  `SetupScreen.tsx` if you like: it is what shows when the backend settings are missing.
+- Remove the docs page: delete `src/features/docs/`, the `docs/*` routes in `src/App.tsx` and
+  `src/features/welcome/SetupApp.tsx`, and the **Docs** links in `src/components/Layout.tsx` and
+  `SetupApp.tsx`. Then remove `react-markdown`, `remark-gfm` and `@tailwindcss/typography`
+  (and the `@plugin` line in `src/index.css`) if nothing else uses them.
+
+The Markdown files in `docs/` stay useful on GitHub; keep the ones that still apply and add your
+own.

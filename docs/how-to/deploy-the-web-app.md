@@ -20,7 +20,7 @@ You need a [hosted Supabase project](create-a-hosted-project.md) first.
    - `VITE_SUPABASE_PUBLISHABLE_KEY` = your **publishable** key
 5. **Save and Deploy**. Each push to `main` redeploys; pull requests get preview URLs.
 
-Pages serves `index.html` for unknown paths, so refreshing on `/notes` works.
+Pages serves `index.html` for unknown paths, so refreshing on `/profile` works.
 
 ## After the first deploy
 
