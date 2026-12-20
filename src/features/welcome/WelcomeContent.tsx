@@ -11,7 +11,7 @@ import { isTauri } from '@/lib/platform'
 const FEATURES: { title: string; body: string }[] = [
   {
     title: 'Accounts & roles',
-    body: 'Email sign-up and sign-in, sessions, and user / creator / admin roles stored in Postgres.',
+    body: 'Email sign-up and sign-in, sessions, and user / admin roles stored in Postgres.',
   },
   {
     title: 'Security in the database',

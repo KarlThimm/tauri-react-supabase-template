@@ -75,7 +75,7 @@ an authenticator-app check, so a stolen admin password alone is not enough.
 2. Scan the QR code with your authenticator app (or type the key shown).
 3. Enter the 6-digit code.
 
-You land on the **Users** page. Make the demo user a **creator**. This calls a database function
+You land on the **Users** page. Make the demo user an **admin**, then back to **user**. This calls a database function
 that re-checks that you are an admin _and_ passed two-factor.
 
 ## 6. Look inside the database

@@ -10,11 +10,10 @@ Everything here is defined in `supabase/migrations/20260101000000_init.sql` and 
 | `anon`          | Anyone not signed in |
 | `authenticated` | Anyone signed in     |
 
-| App role (`app_role`) | Meaning                                                                           |
-| --------------------- | --------------------------------------------------------------------------------- |
-| `user`                | Default for everyone                                                              |
-| `creator`             | Available for your features (e.g. "can publish"); no extra rights in the template |
-| `admin`               | Can change roles and delete any note, **only with two-factor**                    |
+| App role (`app_role`) | Meaning                                                        |
+| --------------------- | -------------------------------------------------------------- |
+| `user`                | Default for everyone                                           |
+| `admin`               | Can change roles and delete any note, **only with two-factor** |
 
 ## Tables
 

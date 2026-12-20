@@ -26,7 +26,7 @@ language) gets the same rules. [How it fits together](docs/explanation/architect
 
 - **Welcome page and setup screen**: the app starts without a backend and tells you what to do.
 - **Accounts**: sign up (with email confirmation), sign in, sign out, protected pages.
-- **Roles** (`user`, `creator`, `admin`) stored in the database. Users can't change their own role.
+- **Roles** (`user`, `admin`) stored in the database. Users can't change their own role.
 - **Admins done properly**: created with `npm run admin:add -- you@example.com`, and admin
   powers require two-factor authentication, enforced by the database.
 - **Example feature**: notes that are private by default and can be published.
