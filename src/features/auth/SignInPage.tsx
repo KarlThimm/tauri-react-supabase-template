@@ -1,9 +1,24 @@
-import { Alert, Button, Card, Input, Label, TextField } from '@heroui/react'
+import {
+  Alert,
+  Button,
+  Card,
+  Description,
+  FieldError,
+  Form,
+  Input,
+  Label,
+  TextField,
+  Typography,
+} from '@heroui/react'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/auth/auth-context'
 import { ErrorAlert } from '@/components/ErrorAlert'
+import { env } from '@/lib/env'
+import { safeRedirectPath } from '@/lib/safe-url'
 import { supabase } from '@/lib/supabase'
+
+const isLocalBackend = /^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(env.supabaseUrl)
 
 type Mode = 'sign-in' | 'sign-up'
 
@@ -17,7 +32,8 @@ export function SignInPage() {
   const [error, setError] = useState<Error | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/notes'
+  // Only same-site paths are accepted, so a crafted link can't redirect users off-site.
+  const from = safeRedirectPath((location.state as { from?: unknown } | null)?.from, '/notes')
   if (user) return <Navigate to={from} replace />
 
   async function submit(e: FormEvent) {
@@ -36,18 +52,22 @@ export function SignInPage() {
     setBusy(false)
     if (error) return setError(error)
     if (mode === 'sign-up' && !data.session) {
-      setNotice('Check your email for a confirmation link.')
+      setNotice(
+        isLocalBackend
+          ? 'Check the local test inbox at http://127.0.0.1:54324 for the confirmation link.'
+          : 'Check your email for a confirmation link.',
+      )
     }
   }
 
   return (
     <section className="mx-auto max-w-sm space-y-4">
-      <h1 className="text-2xl font-semibold">
+      <Typography.Heading level={1}>
         {mode === 'sign-in' ? 'Sign in' : 'Create account'}
-      </h1>
+      </Typography.Heading>
       <Card>
         <Card.Content>
-          <form className="flex flex-col gap-3" onSubmit={submit}>
+          <Form className="flex flex-col gap-3" onSubmit={submit}>
             <TextField
               isRequired
               type="email"
@@ -57,22 +77,27 @@ export function SignInPage() {
             >
               <Label>Email</Label>
               <Input />
+              <FieldError />
             </TextField>
             <TextField
               isRequired
               type="password"
               value={password}
               onChange={setPassword}
-              minLength={10}
+              minLength={mode === 'sign-up' ? 10 : undefined}
               autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
             >
               <Label>Password</Label>
               <Input />
+              {mode === 'sign-up' && (
+                <Description>At least 10 characters, with letters and numbers.</Description>
+              )}
+              <FieldError />
             </TextField>
             <Button type="submit" isDisabled={busy}>
               {mode === 'sign-in' ? 'Sign in' : 'Sign up'}
             </Button>
-          </form>
+          </Form>
         </Card.Content>
         <Card.Footer>
           <Button
@@ -87,16 +112,18 @@ export function SignInPage() {
       {error && <ErrorAlert error={error} />}
       {notice && (
         <Alert status="success">
+          <Alert.Indicator />
           <Alert.Content>
             <Alert.Description>{notice}</Alert.Description>
           </Alert.Content>
         </Alert>
       )}
-      {import.meta.env.DEV && (
-        <p className="text-sm text-muted">
-          Local dev users: <code>admin@example.com</code> / <code>user@example.com</code>, password{' '}
-          <code>password123</code>.
-        </p>
+      {isLocalBackend && (
+        <Typography.Paragraph size="sm" color="muted">
+          Local test users: <Typography.Code>admin@example.com</Typography.Code> /{' '}
+          <Typography.Code>user@example.com</Typography.Code>, password{' '}
+          <Typography.Code>password123</Typography.Code>. These only exist in your local database.
+        </Typography.Paragraph>
       )}
     </section>
   )

@@ -6,8 +6,12 @@
 --   * Tables are NOT exposed to the API automatically (auto_expose_new_tables = false),
 --     so every table needs explicit GRANTs below. No grant = no API access.
 --   * A user's role lives in `profiles.role`. Users can never change their own role:
---     the column is not granted for UPDATE, and only `set_user_role()` (admins only)
---     can change it.
+--     the column is not granted for UPDATE. Roles change in exactly two ways:
+--       1. `admin_allowlist`: emails listed there are admins (bootstrap your first admin
+--          with `npm run admin:add -- you@example.com`; works before or after sign-up).
+--       2. `set_user_role()`: an admin (with 2FA) promotes/demotes OTHER users in the app.
+--   * Admin powers require a session verified with two-factor auth (aal2). A
+--     stolen admin password alone cannot change roles or moderate content.
 --   * SECURITY DEFINER functions pin `search_path = ''` and fully qualify names.
 -- =============================================================================
 
@@ -48,6 +52,7 @@ as $$
   select p.role from public.profiles p where p.id = (select auth.uid());
 $$;
 
+-- True only for admins whose CURRENT session passed two-factor verification.
 create function public.is_admin()
 returns boolean
 language sql
@@ -55,7 +60,10 @@ stable
 security definer
 set search_path = ''
 as $$
-  select coalesce(public.current_user_role() = 'admin', false);
+  select coalesce(
+    public.current_user_role() = 'admin' and (select auth.jwt() ->> 'aal') = 'aal2',
+    false
+  );
 $$;
 
 revoke execute on function public.current_user_role() from public, anon;
@@ -74,6 +82,44 @@ begin
 end;
 $$;
 
+-- -----------------------------------------------------------------------------
+-- Admin allowlist: the ONLY way to create admins outside the app. Not exposed to
+-- the API (no grants); manage it with `npm run admin:add|remove|list`.
+-- -----------------------------------------------------------------------------
+create table public.admin_allowlist (
+  email      text primary key check (email = lower(email) and email like '%_@_%'),
+  created_at timestamptz not null default now()
+);
+alter table public.admin_allowlist enable row level security;
+revoke all on public.admin_allowlist from anon, authenticated;
+
+-- Adding an email promotes that user right away if they already signed up;
+-- removing it demotes them back to 'user'.
+create function public.sync_admin_allowlist()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    update public.profiles p set role = 'admin'
+    from auth.users u
+    where u.id = p.id and lower(u.email) = new.email;
+  elsif tg_op = 'DELETE' then
+    update public.profiles p set role = 'user'
+    from auth.users u
+    where u.id = p.id and lower(u.email) = old.email and p.role = 'admin';
+  end if;
+  return null;
+end;
+$$;
+revoke execute on function public.sync_admin_allowlist() from public, anon, authenticated;
+
+create trigger admin_allowlist_sync
+after insert or delete on public.admin_allowlist
+for each row execute function public.sync_admin_allowlist();
+
 create trigger profiles_touch_updated_at
 before update on public.profiles
 for each row execute function public.touch_updated_at();
@@ -86,10 +132,12 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.profiles (id, display_name)
+  insert into public.profiles (id, display_name, role)
   values (
     new.id,
-    left(coalesce(new.raw_user_meta_data ->> 'display_name', split_part(new.email, '@', 1)), 80)
+    left(coalesce(new.raw_user_meta_data ->> 'display_name', split_part(new.email, '@', 1)), 80),
+    case when exists (select 1 from public.admin_allowlist a where a.email = lower(new.email))
+         then 'admin'::public.app_role else 'user'::public.app_role end
   );
   return new;
 end;
@@ -110,7 +158,8 @@ set search_path = ''
 as $$
 begin
   if not public.is_admin() then
-    raise exception 'only admins can change roles' using errcode = '42501';
+    raise exception 'only admins with two-factor verification can change roles'
+      using errcode = '42501';
   end if;
   if target_user = (select auth.uid()) and new_role <> 'admin' then
     raise exception 'admins cannot demote themselves' using errcode = '42501';

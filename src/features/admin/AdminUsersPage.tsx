@@ -1,4 +1,4 @@
-import { Button, Card, Chip, Spinner } from '@heroui/react'
+import { Button, Card, Chip, Spinner, Typography } from '@heroui/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/auth/auth-context'
 import { ErrorAlert } from '@/components/ErrorAlert'
@@ -36,30 +36,37 @@ export function AdminUsersPage() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-semibold">Users</h1>
+      <Typography.Heading level={1}>Users</Typography.Heading>
       {users.isPending && <Spinner aria-label="Loading users" />}
       {(users.error || setRole.error) && <ErrorAlert error={users.error ?? setRole.error} />}
       <div className="grid gap-3">
         {users.data?.map((u) => (
           <Card key={u.id}>
-            <Card.Content className="flex flex-wrap items-center justify-between gap-2">
+            <Card.Content className="flex flex-row flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="font-medium">{u.display_name ?? u.id}</span>
                 <Chip size="sm">{u.role}</Chip>
               </div>
-              <div className="flex gap-1">
-                {ROLES.filter((r) => r !== u.role).map((role) => (
-                  <Button
-                    key={role}
-                    size="sm"
-                    variant="secondary"
-                    isDisabled={u.id === user?.id || setRole.isPending}
-                    onPress={() => setRole.mutate({ id: u.id, role })}
-                  >
-                    Make {role}
-                  </Button>
-                ))}
-              </div>
+              {u.id === user?.id ? (
+                // The database also refuses self-changes; this just avoids offering them.
+                <Chip size="sm" color="accent">
+                  You
+                </Chip>
+              ) : (
+                <div className="flex gap-1">
+                  {ROLES.filter((r) => r !== u.role).map((role) => (
+                    <Button
+                      key={role}
+                      size="sm"
+                      variant="secondary"
+                      isDisabled={setRole.isPending}
+                      onPress={() => setRole.mutate({ id: u.id, role })}
+                    >
+                      Make {role}
+                    </Button>
+                  ))}
+                </div>
+              )}
             </Card.Content>
           </Card>
         ))}

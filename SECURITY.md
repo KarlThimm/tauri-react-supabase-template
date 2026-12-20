@@ -12,5 +12,5 @@ This is a starter template. Issues in the template's own code, database policies
 configuration are in scope. Vulnerabilities in Tauri, Supabase, or other dependencies should be
 reported to those projects.
 
-If you built an app from this template, see [docs/security.md](docs/security.md) for the security
-model and go-live checklist.
+If you built an app from this template, see the
+[security model](docs/explanation/security-model.md) and the [go-live checklist](docs/how-to/go-live.md).

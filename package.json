@@ -14,7 +14,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local > src/lib/database.types.ts && prettier --write src/lib/database.types.ts --ignore-path /dev/null",
+    "db:types": "supabase gen types typescript > src/lib/database.types.ts && prettier --write src/lib/database.types.ts --ignore-path /dev/null",
     "db:new-migration": "supabase migration new",
     "env:local": "node scripts/env-local.mjs",
     "lint": "eslint .",
@@ -23,7 +23,11 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run typecheck && npm run format:check && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run format:check && npm run test",
+    "admin:add": "node scripts/admin.mjs add",
+    "admin:remove": "node scripts/admin.mjs remove",
+    "admin:list": "node scripts/admin.mjs list",
+    "admin:reset-2fa": "node scripts/admin.mjs reset-2fa"
   },
   "dependencies": {
     "@heroui/react": "^3.2.9",
@@ -49,7 +53,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "supabase": "^3.7.0",
     "tailwindcss": "^4.3.5",

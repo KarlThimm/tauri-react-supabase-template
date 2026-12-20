@@ -1,6 +1,17 @@
-import { Avatar, Button, Card, Input, Label, TextField } from '@heroui/react'
+import {
+  Avatar,
+  Button,
+  Card,
+  Chip,
+  Form,
+  Input,
+  Label,
+  TextField,
+  Typography,
+} from '@heroui/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/auth-context'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { supabase } from '@/lib/supabase'
@@ -24,7 +35,9 @@ function useSignedUrl(path: string | null | undefined) {
 }
 
 export function ProfilePage() {
-  const { user, profile } = useAuth()
+  const { user, profile, aal } = useAuth()
+  const navigate = useNavigate()
+  const fileInput = useRef<HTMLInputElement>(null)
   const qc = useQueryClient()
   // null = not edited yet, so the field shows the saved name.
   const [draft, setDraft] = useState<string | null>(null)
@@ -74,7 +87,7 @@ export function ProfilePage() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-semibold">Profile</h1>
+      <Typography.Heading level={1}>Profile</Typography.Heading>
       <Card>
         <Card.Content className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
@@ -82,20 +95,27 @@ export function ProfilePage() {
               {avatarUrl.data && <Avatar.Image src={avatarUrl.data} alt="Your avatar" />}
               <Avatar.Fallback>{(profile?.display_name ?? '?').slice(0, 1)}</Avatar.Fallback>
             </Avatar>
-            <label className="cursor-pointer text-sm underline">
+            {/* HeroUI has no file picker; a hidden native input is opened by a HeroUI Button. */}
+            <input
+              ref={fileInput}
+              type="file"
+              accept={ALLOWED_TYPES.join(',')}
+              className="hidden"
+              onChange={onFile}
+            />
+            <Button
+              size="sm"
+              variant="secondary"
+              isDisabled={upload.isPending}
+              onPress={() => fileInput.current?.click()}
+            >
               {upload.isPending ? 'Uploading…' : 'Change avatar'}
-              <input
-                type="file"
-                accept={ALLOWED_TYPES.join(',')}
-                className="sr-only"
-                onChange={onFile}
-              />
-            </label>
+            </Button>
           </div>
-          <p className="text-sm text-muted">
+          <Typography.Paragraph size="sm" color="muted">
             Signed in as {user?.email} · role: <strong>{profile?.role}</strong>
-          </p>
-          <form className="flex items-end gap-2" onSubmit={onSubmit}>
+          </Typography.Paragraph>
+          <Form className="flex items-end gap-2" onSubmit={onSubmit}>
             <TextField value={name} onChange={setDraft} maxLength={80} className="grow">
               <Label>Display name</Label>
               <Input />
@@ -103,8 +123,24 @@ export function ProfilePage() {
             <Button type="submit" isDisabled={save.isPending}>
               Save
             </Button>
-          </form>
+          </Form>
         </Card.Content>
+      </Card>
+      <Card>
+        <Card.Header>
+          <Card.Title>Two-factor authentication</Card.Title>
+          <Card.Description>
+            Protect your account with an authenticator app. Required for admin features.
+          </Card.Description>
+        </Card.Header>
+        <Card.Footer className="flex items-center gap-3">
+          <Chip color={aal === 'aal2' ? 'success' : 'default'}>
+            {aal === 'aal2' ? 'Verified this session' : 'Not verified this session'}
+          </Chip>
+          <Button size="sm" variant="secondary" onPress={() => navigate('/mfa')}>
+            Manage
+          </Button>
+        </Card.Footer>
       </Card>
       {(save.error || upload.error) && <ErrorAlert error={save.error ?? upload.error} />}
     </section>
