@@ -33,7 +33,7 @@ export function SignInPage() {
   const [notice, setNotice] = useState<string | null>(null)
 
   // Only same-site paths are accepted, so a crafted link can't redirect users off-site.
-  const from = safeRedirectPath((location.state as { from?: unknown } | null)?.from, '/notes')
+  const from = safeRedirectPath((location.state as { from?: unknown } | null)?.from, '/profile')
   if (user) return <Navigate to={from} replace />
 
   async function submit(e: FormEvent) {

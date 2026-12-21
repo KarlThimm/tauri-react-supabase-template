@@ -4,7 +4,7 @@ import { useAuth } from '@/auth/auth-context'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { supabase, type AppRole } from '@/lib/supabase'
 
-const ROLES: AppRole[] = ['user', 'creator', 'admin']
+const ROLES: AppRole[] = ['user', 'admin']
 
 /**
  * Admin-only page. The route guard hides it from non-admins, but the real protection is

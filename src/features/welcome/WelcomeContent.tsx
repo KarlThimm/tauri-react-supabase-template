@@ -1,4 +1,4 @@
-import { Card, Chip, Separator, Typography } from '@heroui/react'
+import { Card, Chip, Link, Separator, Typography } from '@heroui/react'
 import type { ReactNode } from 'react'
 import { isTauri } from '@/lib/platform'
 
@@ -11,7 +11,7 @@ import { isTauri } from '@/lib/platform'
 const FEATURES: { title: string; body: string }[] = [
   {
     title: 'Accounts & roles',
-    body: 'Email sign-up and sign-in, sessions, and user / creator / admin roles stored in Postgres.',
+    body: 'Email sign-up and sign-in, sessions, and user / admin roles stored in Postgres.',
   },
   {
     title: 'Security in the database',
@@ -36,10 +36,10 @@ const FEATURES: { title: string; body: string }[] = [
 ]
 
 const NEXT_STEPS: { title: string; doc: string }[] = [
-  { title: 'Rename the app and replace the icons', doc: 'docs/how-to/rename-the-app.md' },
-  { title: 'Add your own tables and screens', doc: 'docs/tutorials/your-first-feature.md' },
-  { title: 'Review the security model', doc: 'docs/explanation/security-model.md' },
-  { title: 'Put it online (free tiers)', doc: 'docs/how-to/go-live.md' },
+  { title: 'Learn the basics', doc: 'tutorials/getting-started' },
+  { title: 'Add your own tables and screens', doc: 'tutorials/your-first-feature' },
+  { title: 'Rename the app and replace the icons', doc: 'how-to/rename-the-app' },
+  { title: 'Put it online (free tiers)', doc: 'how-to/go-live' },
 ]
 
 export function WelcomeContent({ status, actions }: { status: ReactNode; actions?: ReactNode }) {
@@ -98,7 +98,7 @@ export function WelcomeContent({ status, actions }: { status: ReactNode; actions
                     {i + 1}. {s.title}
                   </Card.Title>
                   <Card.Description>
-                    <Typography.Code>{s.doc}</Typography.Code>
+                    <Link href={`/docs/${s.doc}`}>Read the guide</Link>
                   </Card.Description>
                 </Card.Header>
               </Card>

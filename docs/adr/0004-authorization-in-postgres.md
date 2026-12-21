@@ -32,5 +32,5 @@ UI checks (`RequireAuth`, hidden buttons) are only for convenience.
 - One set of rules applies to every client: web, desktop, a future mobile app, Edge Functions using
   the user's token.
 - Rules are SQL in reviewed migrations, and tests prove them.
-- Developers need to learn RLS. The notes example, the tutorial and the tests show the patterns.
+- Developers need to learn RLS. The first-feature tutorial and the tests show the patterns.
 - Mistakes in policies are security bugs, so every new table needs tests.

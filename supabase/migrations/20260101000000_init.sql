@@ -1,5 +1,5 @@
 -- =============================================================================
--- Initial schema: profiles + roles, an example `notes` table, and storage rules.
+-- Initial schema: profiles + roles, the admin allowlist, and storage rules.
 --
 -- Security model (read docs/security.md):
 --   * Every table in `public` has Row Level Security (RLS) enabled.
@@ -18,7 +18,7 @@
 -- -----------------------------------------------------------------------------
 -- Roles
 -- -----------------------------------------------------------------------------
-create type public.app_role as enum ('user', 'creator', 'admin');
+create type public.app_role as enum ('user', 'admin');
 
 -- -----------------------------------------------------------------------------
 -- Profiles: one row per auth user, created automatically on sign-up.
@@ -191,60 +191,6 @@ on public.profiles for update
 to authenticated
 using (id = (select auth.uid()))
 with check (id = (select auth.uid()));
-
--- -----------------------------------------------------------------------------
--- Notes: example resource. Owners have full control; public notes are readable
--- by anyone (including signed-out visitors); admins can moderate (delete).
--- Copy this pattern for your own tables.
--- -----------------------------------------------------------------------------
-create table public.notes (
-  id         uuid primary key default gen_random_uuid(),
-  owner_id   uuid not null default auth.uid() references public.profiles (id) on delete cascade,
-  title      text not null check (char_length(title) between 1 and 200),
-  body       text not null default '' check (char_length(body) <= 20000),
-  is_public  boolean not null default false,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create index notes_owner_id_idx on public.notes (owner_id);
-create index notes_public_created_idx on public.notes (created_at desc) where is_public;
-
-alter table public.notes enable row level security;
-
-create trigger notes_touch_updated_at
-before update on public.notes
-for each row execute function public.touch_updated_at();
-
-grant select on public.notes to anon;
-grant select, insert, delete on public.notes to authenticated;
-grant update (title, body, is_public) on public.notes to authenticated;
-
-create policy "notes: anyone can read public notes"
-on public.notes for select
-to anon, authenticated
-using (is_public);
-
-create policy "notes: owners can read their own"
-on public.notes for select
-to authenticated
-using (owner_id = (select auth.uid()));
-
-create policy "notes: users create notes they own"
-on public.notes for insert
-to authenticated
-with check (owner_id = (select auth.uid()));
-
-create policy "notes: owners update their own"
-on public.notes for update
-to authenticated
-using (owner_id = (select auth.uid()))
-with check (owner_id = (select auth.uid()));
-
-create policy "notes: owners or admins delete"
-on public.notes for delete
-to authenticated
-using (owner_id = (select auth.uid()) or (select public.is_admin()));
 
 -- -----------------------------------------------------------------------------
 -- Storage: private `user-files` bucket. Objects must be stored under
