@@ -12,16 +12,22 @@ Everything else is defense in depth: if one layer fails, another still stops the
 ## Layers
 
 ```
-Browser / desktop window   CSP, React escaping, safe URLs, no dangerous HTML, Tauri permissions
+Browser / desktop window
+    CSP, React escaping, safe URLs, no dangerous HTML, Tauri permissions
         │
-        ▼ HTTPS + JWT
-Supabase Auth               password rules, email confirmation, two-factor, rate limits
+        ▼  HTTPS + JWT
+Supabase Auth
+    password rules, email confirmation, two-factor, rate limits
         │
         ▼
-Postgres                    GRANTs (which operations exist) → RLS policies (which rows)
-                            → constraints (which values) → SECURITY DEFINER functions (privileged actions)
-        │
-Repository / CI             secret scanning, dependency audit, CodeQL, pinned actions, tests
+Postgres
+    GRANTs (which operations exist)
+    → RLS policies (which rows)
+    → constraints (which values)
+    → SECURITY DEFINER functions (privileged actions)
+
+Repository / CI (guards the code itself)
+    secret scanning, dependency audit, CodeQL, pinned actions, tests
 ```
 
 ## Keys

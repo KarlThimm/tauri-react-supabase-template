@@ -12,7 +12,15 @@ export interface DocPage {
   title: string
   /** First folder ("tutorials", "how-to", ...), or "" for top-level files. */
   section: string
+  /** First paragraph of prose, for section listings. */
+  summary: string
   markdown: string
+}
+
+export interface DocHeading {
+  id: string
+  text: string
+  level: 2 | 3
 }
 
 export const SECTIONS: { id: string; title: string }[] = [
@@ -37,7 +45,7 @@ export function buildIndex(files: Record<string, string>): DocPage[] {
       const title = /^# (.+)$/m.exec(markdown)?.[1]?.trim() ?? slug
       const section =
         slug.includes('/') || SECTIONS.some((s) => s.id === slug) ? slug.split('/')[0] : ''
-      return { slug, file, title, section, markdown }
+      return { slug, file, title, section, summary: summaryOf(markdown), markdown }
     })
     .sort((a, b) => {
       // Index pages (README.md) first, then by file name (ADRs are numbered).
@@ -77,4 +85,69 @@ export function slugify(text: string): string {
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s_-]/gu, '')
     .replace(/\s/g, '-')
+}
+
+/** Strips inline Markdown (links, code, emphasis) down to plain text. */
+export function plainText(markdown: string): string {
+  return markdown
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[`*_]/g, '')
+    .trim()
+}
+
+/** Lines of a Markdown file that are not inside fenced code blocks. */
+function proseLines(markdown: string): string[] {
+  let inFence = false
+  return markdown.split('\n').filter((line) => {
+    if (/^\s*(```|~~~)/.test(line)) {
+      inFence = !inFence
+      return false
+    }
+    return !inFence
+  })
+}
+
+/** The first paragraph after the title, as plain text. */
+export function summaryOf(markdown: string): string {
+  const paragraph: string[] = []
+  for (const line of proseLines(markdown)) {
+    const text = line.trim()
+    if (!text) {
+      if (paragraph.length) break
+      continue
+    }
+    if (/^(#|>|\||[-*+] |\d+\. |<)/.test(text)) {
+      if (paragraph.length) break
+      continue
+    }
+    paragraph.push(text)
+  }
+  return plainText(paragraph.join(' '))
+}
+
+/** "## " and "### " headings, for the "On this page" list. Ids match the rendered page. */
+export function headingsOf(markdown: string): DocHeading[] {
+  return proseLines(markdown).flatMap((line) => {
+    const match = /^(##|###) (.+?)\s*#*\s*$/.exec(line)
+    if (!match) return []
+    const text = plainText(match[2])
+    return [{ id: slugify(text), text, level: match[1].length as 2 | 3 }]
+  })
+}
+
+/** Reading order: the docs index, then each section in sidebar order. */
+export function readingOrder(pages: DocPage[]): DocPage[] {
+  return [
+    ...pages.filter((p) => p.section === ''),
+    ...SECTIONS.flatMap((s) => pages.filter((p) => p.section === s.id)),
+  ]
+}
+
+/** Pages whose title or text contains every word of the query. Title matches come first. */
+export function searchPages(pages: DocPage[], query: string): DocPage[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length) return pages
+  const inTitle = (p: DocPage) => words.every((w) => p.title.toLowerCase().includes(w))
+  const inText = (p: DocPage) => words.every((w) => p.markdown.toLowerCase().includes(w))
+  return [...pages.filter(inTitle), ...pages.filter((p) => !inTitle(p) && inText(p))]
 }
