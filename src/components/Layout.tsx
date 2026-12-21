@@ -1,12 +1,13 @@
 import { Button, Link, Separator, Spinner } from '@heroui/react'
 import { Suspense } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useMatch, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/auth-context'
 import { NavItem } from './NavItem'
 
 export function Layout() {
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
+  const width = useMatch('/docs/*') ? 'max-w-7xl' : 'max-w-5xl'
 
   async function handleSignOut() {
     await signOut()
@@ -16,7 +17,7 @@ export function Layout() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header>
-        <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 p-4" aria-label="Main">
+        <nav className={`mx-auto flex ${width} flex-wrap items-center gap-4 p-4`} aria-label="Main">
           <Link href="/" className="mr-auto text-lg font-bold no-underline">
             App
           </Link>
@@ -36,7 +37,7 @@ export function Layout() {
         </nav>
         <Separator />
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 p-4">
+      <main className={`mx-auto w-full ${width} flex-1 p-4`}>
         <Suspense
           fallback={
             <div className="flex justify-center p-10">
