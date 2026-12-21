@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   analyze:
+    name: Security scan (JavaScript and TypeScript)
     runs-on: ubuntu-latest
     permissions:
       security-events: write
