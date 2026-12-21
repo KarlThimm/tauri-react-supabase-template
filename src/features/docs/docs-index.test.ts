@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { buildIndex, fileToSlug, resolveDocLink, slugify } from './docs-index'
+import {
+  buildIndex,
+  fileToSlug,
+  headingsOf,
+  readingOrder,
+  resolveDocLink,
+  searchPages,
+  slugify,
+  summaryOf,
+} from './docs-index'
 
 describe('docs index', () => {
   it('maps files to URL slugs', () => {
@@ -63,5 +72,45 @@ describe('slugify', () => {
     expect(slugify('Why not GraphQL (Hasura) or a custom API?')).toBe(
       'why-not-graphql-hasura-or-a-custom-api',
     )
+  })
+})
+
+describe('summaryOf', () => {
+  it('returns the first paragraph as plain text', () => {
+    const md = '# Title\n\n> note\n\nRun **this** with [the CLI](x.md)\nand `npm`.\n\nSecond.'
+    expect(summaryOf(md)).toBe('Run this with the CLI and npm.')
+  })
+})
+
+describe('headingsOf', () => {
+  it('lists h2 and h3 headings, ignoring code blocks', () => {
+    const md = '# T\n## One `a`\n```sh\n## not a heading\n```\n### Two [link](x)\n#### Deep'
+    expect(headingsOf(md)).toEqual([
+      { id: 'one-a', text: 'One a', level: 2 },
+      { id: 'two-link', text: 'Two link', level: 3 },
+    ])
+  })
+})
+
+describe('readingOrder and searchPages', () => {
+  const pages = buildIndex({
+    '/docs/README.md': '# Docs',
+    '/docs/reference/commands.md': '# Commands\nnpm run dev',
+    '/docs/tutorials/getting-started.md': '# Getting started\nInstall Docker.',
+  })
+
+  it('follows the sidebar order', () => {
+    expect(readingOrder(pages).map((p) => p.slug)).toEqual([
+      '',
+      'tutorials/getting-started',
+      'reference/commands',
+    ])
+  })
+
+  it('matches titles first, then text, with every word required', () => {
+    expect(searchPages(pages, 'docker').map((p) => p.slug)).toEqual(['tutorials/getting-started'])
+    expect(searchPages(pages, 'commands').map((p) => p.slug)).toEqual(['reference/commands'])
+    expect(searchPages(pages, 'npm docker')).toEqual([])
+    expect(searchPages(pages, '  ')).toHaveLength(3)
   })
 })

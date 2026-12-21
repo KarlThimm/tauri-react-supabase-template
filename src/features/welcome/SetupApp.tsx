@@ -1,6 +1,6 @@
 import { Link, Separator, Spinner } from '@heroui/react'
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useMatch } from 'react-router-dom'
 import { NavItem } from '@/components/NavItem'
 import type { EnvCheck } from '@/lib/env-check'
 import { HeroUIRouter } from '@/router'
@@ -13,10 +13,11 @@ const DocsPage = lazy(() =>
 type Problem = Extract<EnvCheck, { ok: false }>
 
 function SetupLayout() {
+  const width = useMatch('/docs/*') ? 'max-w-7xl' : 'max-w-5xl'
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header>
-        <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 p-4" aria-label="Main">
+        <nav className={`mx-auto flex ${width} flex-wrap items-center gap-4 p-4`} aria-label="Main">
           <Link href="/" className="mr-auto text-lg font-bold no-underline">
             App
           </Link>
@@ -25,7 +26,7 @@ function SetupLayout() {
         </nav>
         <Separator />
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 p-4">
+      <main className={`mx-auto w-full ${width} flex-1 p-4`}>
         <Suspense
           fallback={
             <div className="flex justify-center p-10">

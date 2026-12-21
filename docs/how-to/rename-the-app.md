@@ -39,8 +39,9 @@ build your app:
   `SetupScreen.tsx` if you like: it is what shows when the backend settings are missing.
 - Remove the docs page: delete `src/features/docs/`, the `docs/*` routes in `src/App.tsx` and
   `src/features/welcome/SetupApp.tsx`, and the **Docs** links in `src/components/Layout.tsx` and
-  `SetupApp.tsx`. Then remove `react-markdown`, `remark-gfm` and `@tailwindcss/typography`
-  (and the `@plugin` line in `src/index.css`) if nothing else uses them.
+  `SetupApp.tsx`, and the wider `/docs` layout (the `useMatch('/docs/*')` line) in both. Then
+  remove `react-markdown`, `remark-gfm` and `@tailwindcss/typography`, plus the `@plugin` line
+  and the `.docs-prose` styles in `src/index.css`, if nothing else uses them.
 
 The Markdown files in `docs/` stay useful on GitHub; keep the ones that still apply and add your
 own.
