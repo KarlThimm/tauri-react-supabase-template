@@ -8,11 +8,8 @@ import { HomePage } from '@/features/welcome/HomePage'
 const SignInPage = lazy(() =>
   import('@/features/auth/SignInPage').then((m) => ({ default: m.SignInPage })),
 )
-const PublicNotesPage = lazy(() =>
-  import('@/features/notes/PublicNotesPage').then((m) => ({ default: m.PublicNotesPage })),
-)
-const MyNotesPage = lazy(() =>
-  import('@/features/notes/MyNotesPage').then((m) => ({ default: m.MyNotesPage })),
+const DocsPage = lazy(() =>
+  import('@/features/docs/DocsPage').then((m) => ({ default: m.DocsPage })),
 )
 const ProfilePage = lazy(() =>
   import('@/features/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })),
@@ -27,16 +24,8 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
-        <Route path="explore" element={<PublicNotesPage />} />
+        <Route path="docs/*" element={<DocsPage />} />
         <Route path="sign-in" element={<SignInPage />} />
-        <Route
-          path="notes"
-          element={
-            <RequireAuth>
-              <MyNotesPage />
-            </RequireAuth>
-          }
-        />
         <Route
           path="profile"
           element={

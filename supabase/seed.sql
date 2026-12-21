@@ -43,7 +43,4 @@ begin
     );
   end loop;
 
-  insert into public.notes (owner_id, title, body, is_public) values
-    (admin_id, 'Welcome', 'This note is public: anyone can read it, even signed out.', true),
-    (user_id,  'My private note', 'Only Demo User can see this one.', false);
 end $$;

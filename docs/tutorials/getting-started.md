@@ -33,7 +33,10 @@ npm run dev
 
 Open http://localhost:1420. You will see the welcome page with a yellow **No backend connected
 yet** notice. The app checks its configuration before it loads anything else and tells you what
-is missing instead of failing. Leave it running.
+is missing instead of failing.
+
+Click **Docs** in the header: these same docs, readable inside the app, even with no backend.
+Leave it running.
 
 ## 3. Start the local backend
 
@@ -55,10 +58,8 @@ Restart `npm run dev` (stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>) and reload the
 Click **Sign in** and use `user@example.com` / `password123`. These demo accounts exist only in
 your local database.
 
-- **My notes**: add a note. Try putting `<script>alert(1)</script>` in the body: it is shown as
-  text, not run.
-- **Make public**, then sign out and open **Explore**: public notes are visible to everyone.
-- **Profile**: change your display name and upload an avatar.
+- **Profile**: change your display name and upload an avatar. Try a display name like
+  `<script>alert(1)</script>`: it is shown as text, not run.
 - Visit http://localhost:1420/admin/users: you are sent back home. Regular users have no admin
   access, and the database would refuse them anyway.
 
@@ -75,7 +76,7 @@ an authenticator-app check, so a stolen admin password alone is not enough.
 2. Scan the QR code with your authenticator app (or type the key shown).
 3. Enter the 6-digit code.
 
-You land on the **Users** page. Make the demo user a **creator**. This calls a database function
+You land on the **Users** page. Make the demo user an **admin**, then back to **user**. This calls a database function
 that re-checks that you are an admin _and_ passed two-factor.
 
 ## 6. Look inside the database

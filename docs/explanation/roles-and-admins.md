@@ -9,7 +9,7 @@
 
 ## Where the role lives
 
-Each user has a `role` in `public.profiles`: `user`, `creator` or `admin`. Clients can read it
+Each user has a `role` in `public.profiles`: `user` or `admin`. Clients can read it
 but **cannot write it**. The column isn't in the `UPDATE` grant, so even a user editing their own
 profile through the API gets a permission error.
 
@@ -48,7 +48,7 @@ or reused password isn't enough.
 
 It's enforced in the database: `is_admin()` returns true only when the user's role is `admin`
 **and** their current token has `aal = 'aal2'`, which Supabase Auth only issues after a
-successful code. Every admin check (changing roles, deleting others' notes) goes through
+successful code. Every admin check (such as changing roles) goes through
 `is_admin()`. The `/mfa` page and the redirect in `RequireAuth` exist to guide the person, not to
 protect anything.
 
@@ -66,10 +66,14 @@ If an admin loses their authenticator, someone with access to the Supabase proje
 `npm run admin:reset-2fa -- them@example.com --remote`. Recovery needs project access, not an
 in-app button, because an in-app button would be exactly what an attacker uses.
 
-## Using `creator`
+## Adding a role
 
-The template gives `creator` no extra rights; it's there for your features. For example, a
-policy that only lets creators publish:
+The template has just `user` and `admin`. If your app needs more (for example `creator` for
+people who publish), add it in a new migration and use it in your policies:
+
+```sql
+alter type public.app_role add value 'creator';
+```
 
 ```sql
 create policy "posts: creators publish"
@@ -78,4 +82,5 @@ using (owner_id = (select auth.uid()))
 with check (public.current_user_role() in ('creator', 'admin'));
 ```
 
-Add roles with a migration: `alter type public.app_role add value 'editor';`.
+Then add it to the `ROLES` list in `src/features/admin/AdminUsersPage.tsx` so admins can assign
+it, and run `npm run db:types`.

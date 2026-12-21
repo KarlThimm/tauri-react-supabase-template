@@ -10,11 +10,10 @@ Everything here is defined in `supabase/migrations/20260101000000_init.sql` and 
 | `anon`          | Anyone not signed in |
 | `authenticated` | Anyone signed in     |
 
-| App role (`app_role`) | Meaning                                                                           |
-| --------------------- | --------------------------------------------------------------------------------- |
-| `user`                | Default for everyone                                                              |
-| `creator`             | Available for your features (e.g. "can publish"); no extra rights in the template |
-| `admin`               | Can change roles and delete any note, **only with two-factor**                    |
+| App role (`app_role`) | Meaning                                    |
+| --------------------- | ------------------------------------------ |
+| `user`                | Default for everyone                       |
+| `admin`               | Can change roles, **only with two-factor** |
 
 ## Tables
 
@@ -34,22 +33,6 @@ One row per user, created automatically at sign-up.
 | ------------- | ---- | ------ | ---------------------------------------------- | ------ |
 | anon          | –    | –      | –                                              | –      |
 | authenticated | all  | –      | own row, `display_name` and `avatar_path` only | –      |
-
-### `notes` (example)
-
-| Column                     | Type        | Notes                                         |
-| -------------------------- | ----------- | --------------------------------------------- |
-| `id`                       | uuid        |                                               |
-| `owner_id`                 | uuid        | Defaults to the signed-in user; not updatable |
-| `title`                    | text        | 1–200 characters                              |
-| `body`                     | text        | ≤ 20,000 characters                           |
-| `is_public`                | boolean     | Default `false`                               |
-| `created_at`, `updated_at` | timestamptz |                                               |
-
-| Who           | Read               | Insert        | Update                                 | Delete                |
-| ------------- | ------------------ | ------------- | -------------------------------------- | --------------------- |
-| anon          | public notes       | –             | –                                      | –                     |
-| authenticated | public notes + own | as themselves | own; `title`, `body`, `is_public` only | own; admins (2FA) any |
 
 ### `admin_allowlist`
 
@@ -91,5 +74,4 @@ Files are shown through signed URLs that expire after an hour.
 | `admin@example.com` | `password123` | admin (via the allowlist) |
 | `user@example.com`  | `password123` | user                      |
 
-Plus one public and one private note. `npx supabase db push` never sends this file to a hosted
-project.
+`npx supabase db push` never sends this file to a hosted project.

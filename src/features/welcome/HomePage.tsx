@@ -13,12 +13,12 @@ export function HomePage() {
       actions={
         <>
           {user ? (
-            <Button onPress={() => navigate('/notes')}>Open my notes</Button>
+            <Button onPress={() => navigate('/profile')}>Your profile</Button>
           ) : (
             <Button onPress={() => navigate('/sign-in')}>Sign in</Button>
           )}
-          <Button variant="secondary" onPress={() => navigate('/explore')}>
-            Browse public notes
+          <Button variant="secondary" onPress={() => navigate('/docs')}>
+            Read the docs
           </Button>
         </>
       }
