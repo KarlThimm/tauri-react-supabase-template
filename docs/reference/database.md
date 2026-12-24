@@ -1,7 +1,7 @@
 # Database
 
 Everything here is defined in `supabase/migrations/20260101000000_init.sql` and tested in
-`supabase/tests/database/rls.test.sql`.
+`supabase/tests/database/`; `security.test.sql` lists every permission.
 
 ## Roles
 
@@ -46,14 +46,15 @@ Inserting an email promotes that user (now or at sign-up); deleting it demotes t
 
 ## Functions
 
-| Function                               | Callable by   | Purpose                                                                            |
-| -------------------------------------- | ------------- | ---------------------------------------------------------------------------------- |
-| `current_user_role()`                  | authenticated | The caller's `app_role`                                                            |
-| `is_admin()`                           | authenticated | `true` only if the caller is admin **and** passed two-factor (`aal2`)              |
-| `set_user_role(target_user, new_role)` | authenticated | Change someone's role. Refused unless `is_admin()`; admins can't demote themselves |
-| `handle_new_user()`                    | trigger only  | Creates the profile at sign-up; admin if allow-listed                              |
-| `sync_admin_allowlist()`               | trigger only  | Promotes / demotes when the allowlist changes                                      |
-| `touch_updated_at()`                   | trigger only  | Maintains `updated_at`                                                             |
+| Function                                  | Callable by   | Purpose                                                                            |
+| ----------------------------------------- | ------------- | ---------------------------------------------------------------------------------- |
+| `current_user_role()`                     | authenticated | The caller's `app_role`                                                            |
+| `is_admin()`                              | authenticated | `true` only if the caller is admin **and** passed two-factor (`aal2`)              |
+| `has_storage_room(p_bucket, p_max_files)` | authenticated | `false` once the caller has that many files in a bucket                            |
+| `set_user_role(target_user, new_role)`    | authenticated | Change someone's role. Refused unless `is_admin()`; admins can't demote themselves |
+| `handle_new_user()`                       | trigger only  | Creates the profile at sign-up; admin if allow-listed                              |
+| `sync_admin_allowlist()`                  | trigger only  | Promotes / demotes when the allowlist changes                                      |
+| `touch_updated_at()`                      | trigger only  | Maintains `updated_at`                                                             |
 
 All `SECURITY DEFINER` functions set `search_path = ''` and use fully qualified names.
 
