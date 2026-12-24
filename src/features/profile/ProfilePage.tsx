@@ -14,6 +14,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/auth-context'
 import { ErrorAlert } from '@/components/ErrorAlert'
+import { cleanImage } from '@/lib/clean-image'
 import { supabase } from '@/lib/supabase'
 
 const BUCKET = 'user-files'
@@ -61,11 +62,12 @@ export function ProfilePage() {
       if (!ALLOWED_TYPES.includes(file.type))
         throw new Error('Please choose a PNG, JPEG, WebP or GIF.')
       if (file.size > MAX_BYTES) throw new Error('Images must be 5 MB or smaller.')
-      const ext = file.type.split('/')[1]
+      const image = await cleanImage(file)
+      const ext = image.type.split('/')[1]
       // Path must start with the user's id: the storage policy only allows that folder.
       const path = `${user!.id}/avatar-${crypto.randomUUID()}.${ext}`
-      const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-        contentType: file.type,
+      const { error } = await supabase.storage.from(BUCKET).upload(path, image, {
+        contentType: image.type,
       })
       if (error) throw error
       const old = profile?.avatar_path
