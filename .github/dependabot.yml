@@ -2,10 +2,13 @@ version: 2
 # Titles read "Deps: Bump <package> from <old> to <new>"; branches use "-" instead of "/".
 # Each ecosystem sends at most one grouped PR a week for minor and patch updates;
 # major updates still arrive one per PR, since they can need code changes.
+# New releases wait a week first: hijacked packages are usually caught within days. Security fixes
+# (Dependabot alerts) don't wait.
 updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     commit-message: { prefix: Deps }
     pull-request-branch-name: { separator: '-' }
     labels: [dependencies, npm]
@@ -20,6 +23,7 @@ updates:
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     commit-message: { prefix: Deps }
     pull-request-branch-name: { separator: '-' }
     labels: [dependencies, rust]
@@ -29,6 +33,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     commit-message: { prefix: Deps }
     pull-request-branch-name: { separator: '-' }
     labels: [dependencies, github-actions]

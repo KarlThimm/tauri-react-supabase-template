@@ -76,6 +76,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database['public']['Enums']['app_role']
       }
+      has_storage_room: { Args: { p_bucket: string; p_max_files: number }; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       set_user_role: {
         Args: { new_role: Database['public']['Enums']['app_role']; target_user: string }

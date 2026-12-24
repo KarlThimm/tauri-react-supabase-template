@@ -44,17 +44,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          version: latest
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Start Postgres and apply migrations + seed
-        run: supabase db start
+        run: npx supabase db start
       - name: Run RLS tests (pgTAP)
-        run: supabase test db
+        run: npx supabase test db
       - name: Check generated types match the schema
         run: |
-          supabase gen types typescript --local > /tmp/types.ts
-          npx --yes prettier@3 --write /tmp/types.ts --config .prettierrc.json >/dev/null
+          npx supabase gen types typescript --local > /tmp/types.ts
+          npx prettier --write /tmp/types.ts --config .prettierrc.json >/dev/null
           diff -u src/lib/database.types.ts /tmp/types.ts || (echo "::error::Run npm run db:types and commit the result" && exit 1)
 
   desktop:
@@ -88,4 +90,8 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Scan full git history for committed secrets
-        run: docker run --rm -v "$PWD":/repo ghcr.io/gitleaks/gitleaks:v8.30.0 git --redact -v /repo
+        # gitleaks v8.30.0, pinned by digest.
+        run: >
+          docker run --rm -v "$PWD":/repo:ro
+          ghcr.io/gitleaks/gitleaks@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9
+          git --redact -v /repo

@@ -44,28 +44,35 @@ Repository / CI (guards the code itself)
 
 ## Threats and defenses
 
-| Threat                                      | Defense                                                                                                                     |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Reading or changing other users' data       | RLS on every table, checked by a test that fails if any table lacks it                                                      |
-| New table exposed by accident               | `auto_expose_new_tables: false`: no API access without an explicit `GRANT`                                                  |
-| Making yourself admin                       | `profiles.role` can't be written by clients; only `set_user_role()` and the allowlist change it                             |
-| Stolen admin password                       | Admin rights require two-factor (`aal2`) in the database, not just in the UI                                                |
-| Posting as someone else                     | Owner columns default to `auth.uid()`, policies check them, and they can't be updated                                       |
-| Cross-site scripting (XSS)                  | React escapes output; ESLint bans `dangerouslySetInnerHTML`, `innerHTML`, `javascript:` URLs; strict CSP on web and desktop |
-| Malicious links (`javascript:`, `data:`)    | `SafeLink` / `safeUrl()` allow only `http(s)` and relative URLs                                                             |
-| Open redirect after sign-in                 | `safeRedirectPath()` only allows in-app paths                                                                               |
-| Clickjacking                                | `frame-ancestors 'none'` and `X-Frame-Options: DENY`                                                                        |
-| Malicious uploads                           | Bucket allows only images up to 5 MB, enforced by the server; private bucket; generated paths                               |
-| Other users' files                          | Storage policies restrict each user to their own folder                                                                     |
-| `SECURITY DEFINER` hijacking                | `search_path = ''`, fully qualified names, `EXECUTE` revoked from `anon`                                                    |
-| SQL injection                               | supabase-js sends parameters, never SQL strings; the admin script validates emails strictly                                 |
-| Leaking schema details in errors            | `friendlyError()` maps database errors to plain messages                                                                    |
-| Data leaking between accounts on one device | Query cache cleared on sign-in and sign-out                                                                                 |
-| Weak or reused passwords                    | 10+ characters with letters and digits; email confirmation                                                                  |
-| Desktop: web code abusing native access     | No plugins, `core:default` only, no custom commands, prototype freezing                                                     |
-| Vulnerable dependencies                     | Dependabot, `npm audit` in CI, CodeQL                                                                                       |
-| Compromised CI action                       | Actions pinned by commit SHA, read-only token, credentials not persisted                                                    |
-| Losing all data                             | Encrypted daily backups (once configured)                                                                                   |
+| Threat                                      | Defense                                                                                                                           |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Reading or changing other users' data       | RLS on every table, checked by a test that fails if any table lacks it                                                            |
+| New table exposed by accident               | Migrations revoke everything and grant back exactly what's needed, whatever the project's settings; a test lists every permission |
+| Making yourself admin                       | `profiles.role` can't be written by clients; only `set_user_role()` and the allowlist change it                                   |
+| Stolen admin password                       | Admin rights require two-factor (`aal2`) in the database, not just in the UI                                                      |
+| Filling up storage                          | At most 20 files per person                                                                                                       |
+| Location hidden in photos                   | Avatars are redrawn before upload, which drops GPS and camera details (not GIFs)                                                  |
+| Posting as someone else                     | Owner columns default to `auth.uid()`, policies check them, and they can't be updated                                             |
+| Cross-site scripting (XSS)                  | React escapes output; ESLint bans `dangerouslySetInnerHTML`, `innerHTML`, `javascript:` URLs; strict CSP on web and desktop       |
+| Malicious links (`javascript:`, `data:`)    | `SafeLink` / `safeUrl()` allow only `http(s)` and relative URLs                                                                   |
+| Open redirect after sign-in                 | `safeRedirectPath()` only allows in-app paths                                                                                     |
+| Clickjacking                                | `frame-ancestors 'none'` and `X-Frame-Options: DENY`                                                                              |
+| Malicious uploads                           | Bucket allows only images up to 5 MB, enforced by the server; private bucket; generated paths                                     |
+| Other users' files                          | Storage policies restrict each user to their own folder                                                                           |
+| `SECURITY DEFINER` hijacking                | `search_path = ''`, fully qualified names, `EXECUTE` revoked from `anon`                                                          |
+| SQL injection                               | supabase-js sends parameters, never SQL strings; the admin script validates emails strictly                                       |
+| Leaking schema details in errors            | `friendlyError()` maps database errors to plain messages                                                                          |
+| Data leaking between accounts on one device | Query cache cleared on sign-in and sign-out                                                                                       |
+| Weak or reused passwords                    | 10+ characters with letters and digits; email confirmation                                                                        |
+| Desktop: web code abusing native access     | No plugins, `core:default` only, no custom commands, prototype freezing                                                           |
+| Vulnerable dependencies                     | Dependabot, `npm audit` in CI, CodeQL                                                                                             |
+| Compromised CI action                       | Actions pinned by commit SHA, read-only token, credentials not persisted                                                          |
+| Losing all data                             | Encrypted daily backups (once configured)                                                                                         |
+
+## Things worth knowing
+
+- **A new admin must set up two-factor at once.** Until then, someone with their password could do it
+  first ([Manage admins](../how-to/manage-admins.md#set-up-two-factor-straight-away)).
 
 ## OWASP Top 10 (2021)
 
