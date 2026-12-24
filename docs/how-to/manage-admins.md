@@ -29,6 +29,12 @@ npm run admin:list -- --remote
 Only people who can log in to your Supabase account (`npx supabase login`) can run them against
 the hosted project.
 
+## Set up two-factor straight away
+
+Admin powers need two-factor, but the **first** person to sign in sets it up. Until a new admin has
+done so, anyone who knows their password could do it first and take over. So add someone only when
+they are ready to sign in, open **Users** and scan the code there and then.
+
 ## First admin on a hosted project
 
 1. Link the project (see [Create a hosted project](create-a-hosted-project.md)).

@@ -10,6 +10,10 @@
 - Every new table: `enable row level security`, explicit `GRANT`s (auto-expose is off), column
   lists for `UPDATE` grants, one policy per operation using `(select auth.uid())`, and pgTAP tests
   for allowed **and** denied cases.
+- `supabase/tests/database/security.test.sql` lists every table and function permission. Update it
+  only for a deliberate change, never just to make it pass. New functions need
+  `revoke execute ... from public, anon`.
+- Upload photos through `cleanImage()` so location data never leaves the device.
 - Admin checks use `public.is_admin()`, which requires two-factor (`aal2`). Never write
   `profiles.role` from the client; use `set_user_role()` or the `admin_allowlist`.
 - `SECURITY DEFINER` functions: `set search_path = ''`, fully qualified names, revoke `EXECUTE`

@@ -72,5 +72,8 @@ if (action === 'add' || action === 'remove') {
     `\n${action === 'add' ? 'Added' : 'Removed'} ${email} ${remote ? '(hosted)' : '(local)'}.`,
   )
   if (action === 'add')
-    console.log('They will be asked to set up two-factor auth when they open admin pages.')
+    console.log(
+      'IMPORTANT: they should sign in, open Users and set up two-factor straight away.\n' +
+        'Until they do, anyone who has their password could set it up first.',
+    )
 }

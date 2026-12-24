@@ -22,6 +22,9 @@ npx supabase link --project-ref <ref>   # <ref> is in the dashboard URL: /projec
 npx supabase db push                    # applies supabase/migrations/
 ```
 
+If the dashboard offers to **expose new tables automatically** to the Data API, turn it off. The
+migrations lock every table either way; this is a second layer.
+
 `db push` never runs `seed.sql`, so the hosted project starts with no users and none of the
 demo accounts. The storage bucket is created by the first migration.
 

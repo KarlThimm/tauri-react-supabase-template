@@ -119,6 +119,16 @@ Run all database tests:
 npm run db:test
 ```
 
+`security.test.sql` fails now, and it should: it lists every permission in the app, so nothing opens by
+accident. You opened these on purpose, so add them to its list of table access:
+
+```sql
+'tasks: select', 'tasks: insert', 'tasks: delete'
+```
+
+(plus one line per column you allowed to be updated, like `'tasks.done: update'`), then run the tests
+again.
+
 Every test should pass. Try breaking a rule on purpose: change the read policy to
 `using (true)`, run `npm run db:reset && npm run db:test`, and watch "bob sees only his own task"
 fail. Then put it back.
